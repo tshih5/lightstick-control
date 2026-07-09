@@ -1,0 +1,12 @@
+# APK / reverse-engineering artifacts (large binaries, don't commit)
+*.xapk
+*.apk
+extracted/
+decompiled/
+tools/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
