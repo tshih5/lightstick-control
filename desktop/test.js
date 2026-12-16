@@ -36,3 +36,30 @@ test('busy peripheral receives only newest queued frame', async () => {
   await send([3,0,0])
   assert.deepEqual(sent,[1,3])
 })
+
+test('a stalled v1 connection does not block v2 or replay stale colors', async () => {
+  const slowFrames = [], fastFrames = []
+  const gate = Promise.withResolvers()
+  const slow = writer({
+    properties:{writeWithoutResponse:false},
+    writeValueWithResponse: bytes => {
+      slowFrames.push([...bytes])
+      return gate.promise
+    }
+  },'v1',assert.fail)
+  const fast = writer({
+    properties:{writeWithoutResponse:true},
+    writeValueWithoutResponse: async bytes => fastFrames.push([...bytes])
+  },'v2',assert.fail)
+  const colors = [[255,0,0],[0,255,0],[0,0,255],[0,0,0]]
+  const pending = []
+  for (const rgb of colors) {
+    pending.push(slow(rgb))
+    await fast(rgb)
+  }
+  assert.deepEqual(fastFrames,colors.map(rgb=>[...packet('v2',rgb)]))
+  assert.equal(slowFrames.length,1)
+  gate.resolve()
+  await Promise.all(pending)
+  assert.deepEqual(slowFrames,[colors[0],colors.at(-1)].map(rgb=>[...packet('v1',rgb)]))
+})
