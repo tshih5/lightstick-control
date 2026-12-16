@@ -1,6 +1,25 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const {packet, model, writer} = require('./lights')
+const {frame,gradient} = require('./effects')
+const light = {x:.25,y:.5,color:'#ff0000',brightness:100}
+const fx = {pattern:'Wave',direction:'right',stops:['#ff0000','#0000ff']}
+
+test('waves travel across the stage and interpolate across the loop boundary',()=>{
+  assert.deepEqual(frame(light,fx,.25),[255,0,0])
+  assert.deepEqual(frame({...light,x:.75},fx,.25),[0,0,255])
+  assert.deepEqual(frame(light,{...fx,direction:'left'},.25),[0,0,255])
+  assert.deepEqual(gradient(fx.stops,-.25),[127.5,0,127.5])
+})
+
+test('pulse scales brightness, shift blends to peak color and ripple delays edges',()=>{
+  const solid = {...fx,pattern:'Solid'}
+  assert.deepEqual(frame(light,solid,0,[.5]),[128,0,0])
+  assert.deepEqual(frame(light,{...solid,reaction:'shift'},0,[1]),[0,0,255])
+  const ripple = {...solid,reaction:'ripple'}
+  assert.deepEqual(frame({...light,x:.5},ripple,0,[1,0]),[255,0,0])
+  assert.deepEqual(frame({...light,x:0,y:0},ripple,0,[1,0]),[0,0,0])
+})
 
 test('IVE packet layouts and checksums', () => {
   assert.deepEqual([...packet('v1',[255,0,0])],[1,1,11,0,0,255,0,0,0,0,10])

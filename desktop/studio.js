@@ -202,6 +202,79 @@ $('scan').onclick = async () => {
   }
 }
 
+const fx = {
+  pattern:'Solid', direction:'right', period:4, reaction:'pulse',
+  stops:[colors[10],colors[8],colors[5],colors[4]],
+  ...JSON.parse(localStorage.getItem('stageEffects') || '{}')
+}
+let paused = false, phase = 0, previous = performance.now()
+const historyLevels = new Float32Array(13)
+const previews = {
+  Solid:'#ff63b1',
+  Wave:'linear-gradient(90deg,#ff63b1,#996dff,#52eaff,#47efab)',
+  Fade:'linear-gradient(90deg,#996dff,#ff63b1)',
+  Steps:'linear-gradient(90deg,#ff63b1 33%,#996dff 33% 66%,#52eaff 66%)',
+  Chase:'linear-gradient(90deg,transparent,#52eaff 75%,#52eaff 80%,transparent 80%)',
+  Breathe:'linear-gradient(90deg,transparent,#47efab,transparent)'
+}
+for (const [name,background] of Object.entries(previews)) {
+  const button = document.createElement('button')
+  button.appendChild(document.createElement('i')).style.background = background
+  button.append(name)
+  button.onclick = () => {
+    fx.pattern = name
+    phase = 0
+    paused = false
+    renderEffects()
+  }
+  $('patterns').append(button)
+}
+
+function storeEffects() {
+  localStorage.setItem('stageEffects', JSON.stringify(fx))
+}
+
+function renderEffects() {
+  storeEffects()
+  for (const button of $('patterns').children) {
+    const active = button.textContent === fx.pattern
+    button.classList.toggle('active',active)
+    button.setAttribute('aria-pressed',active)
+  }
+  $('motion').hidden = $('pause').hidden = fx.pattern === 'Solid'
+  $('pause').title = paused ? 'Resume motion' : 'Pause motion'
+  $('pause').innerHTML = paused ? '<i data-lucide="play"></i>' : '<i data-lucide="pause"></i>'
+  lucide.createIcons()
+  $('direction').hidden = ['Fade','Breathe'].includes(fx.pattern)
+  $('sequence').hidden = !['Wave','Fade','Steps'].includes(fx.pattern) && fx.reaction !== 'shift'
+  $('minus').disabled = fx.stops.length <= 2
+  $('plus').disabled = fx.stops.length >= 8
+  $('stops').replaceChildren()
+  fx.stops.forEach((color,i)=>{
+    const input = document.createElement('input')
+    input.type = 'color'
+    input.title = 'Color '+(i+1)+(fx.reaction==='shift' && i===fx.stops.length-1 ? ' (peak)' : '')
+    input.value = color
+    input.oninput = () => {
+      fx.stops[i] = input.value
+      storeEffects()
+    }
+    $('stops').append(input)
+  })
+  $('seconds').value = fx.period+' s'
+}
+for (const key of ['reaction','direction','period']) {
+  $(key).value = fx[key]
+  $(key).oninput = () => {
+    fx[key] = key === 'period' ? Number($(key).value) : $(key).value
+    renderEffects()
+  }
+}
+$('plus').onclick = () => {fx.stops.push($('custom').value);renderEffects()}
+$('minus').onclick = () => {fx.stops.pop();renderEffects()}
+$('pause').onclick = () => {paused = !paused;renderEffects()}
+renderEffects()
+
 let audio, stream, analyser, samples, level = 0
 $('sound').onchange = async () => {
   $('sound').disabled = true
@@ -223,6 +296,7 @@ $('sound').onchange = async () => {
       await audio?.close()
       audio = analyser = stream = null
       $('meter').value = level = 0
+      historyLevels.fill(0)
     }
     $('sound').disabled = false
   }
@@ -236,15 +310,19 @@ function toggleBlackout() {
 $('blackout').onclick = toggleBlackout
 
 setInterval(() => {
+  const now = performance.now()
+  if (!paused) phase = wrap(phase+(now-previous)/(1000*fx.period))
+  previous = now
   if (analyser) {
     analyser.getFloatTimeDomainData(samples)
     const rms = Math.sqrt(samples.reduce((sum,v)=>sum+v*v,0)/samples.length)
     level = Math.max(level*.74,Math.min(1,rms*$('sensitivity').value))
     $('meter').value = level
+    historyLevels.copyWithin(1,0)
+    historyLevels[0] = level
   }
   for (const s of sticks) {
-    const scale = blackout ? 0 : s.brightness/100*(analyser ? level : 1)
-    const rgb = s.color.slice(1).match(/../g).map(hex=>Math.round(parseInt(hex,16)*scale))
+    const rgb = blackout ? [0,0,0] : frame(s,fx,phase,analyser ? historyLevels : null)
     if (s.last === String(rgb)) continue
     s.last = String(rgb)
     for (const el of [s.node,s.row]) el.style.setProperty('--c','rgb('+rgb+')')

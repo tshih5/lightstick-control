@@ -16,6 +16,22 @@
 <button title="Arrange in arc" id="arc"><i data-lucide="align-center-horizontal"></i></button>
 <button title="Toggle grid" id="grid"><i data-lucide="grid-3x3"></i></button></nav>
 <div id="stage" class="grid"></div>
+<div id="effects">
+<div class="strip"><b>Stage pattern</b>
+<button id="pause" title="Pause motion"><i data-lucide="pause"></i></button></div>
+<div id="patterns"></div>
+<div id="motion" class="strip">
+<select id="direction" aria-label="Direction">
+<option value="right">Right</option><option value="left">Left</option>
+<option value="down">Down</option><option value="up">Up</option>
+<option value="out">Outward</option><option value="in">Inward</option>
+</select>
+<label for="period">Cycle</label><input type="range" id="period" min="1" max="16" step=".5"><output id="seconds"></output>
+</div>
+<div id="sequence" class="strip"><b>Colors</b><div id="stops"></div>
+<button id="minus" title="Remove last color"><i data-lucide="minus"></i></button>
+<button id="plus" title="Append color"><i data-lucide="plus"></i></button></div>
+</div>
 <footer><span id="selection"></span><button id="blackout"><i data-lucide="power"></i>Blackout</button></footer>
 </section>
 <aside>
@@ -26,6 +42,11 @@
 <input aria-label="Brightness" id="brightness" type="range" value="100">
 <hr>
 <h2>Sound reactive <input aria-label="Sound reactive" type="checkbox" id="sound"></h2>
+<select id="reaction" aria-label="Sound reaction">
+<option value="pulse">Volume pulse</option>
+<option value="shift">Color shift</option>
+<option value="ripple">Center ripple</option>
+</select>
 <label><i data-lucide="mic"></i>Default microphone</label>
 <meter id="meter" max="1" value="0"></meter>
 <label>Sensitivity <output id="gain"></output></label>
@@ -41,5 +62,6 @@
 <div id="error" hidden></div>
 <script src="node_modules/lucide/dist/umd/lucide.min.js"></script>
 <script src="lights.js"></script>
+<script src="effects.js"></script>
 <script src="studio.js"></script>
 </html>

@@ -58,3 +58,25 @@ dialog::backdrop{background:#0009}
 dialog>button,#results button{width:100%;justify-content:center;margin-top:12px}
 #results{max-height:270px;overflow:auto;margin-top:12px;overflow-wrap:anywhere}
 #error{position:fixed;bottom:18px;left:25%;background:#582931;padding:15px;max-width:50%;border-radius:6px}
+section{grid-template-rows:auto 1fr auto auto;min-width:0}
+#effects{border-top:1px solid var(--line);padding:8px 18px 14px}
+.strip,#patterns,#stops{display:flex;align-items:center;gap:6px}
+.strip{min-height:36px}
+#effects button{padding:7px}
+#pause{margin-left:auto}
+#patterns{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:6px 0}
+#patterns button{flex-direction:column;font-size:12px;gap:6px}
+#patterns button:not(.active){background:#25262a;color:#ceced5}
+#patterns button:hover{color:white;background:#343639}
+#patterns i{width:100%;height:9px;border-radius:3px}
+#motion label{margin:0 4px 0 10px}
+#motion input{min-width:40px}
+#seconds{min-width:42px;text-align:right}
+#direction{margin:0;padding:6px}
+#reaction{width:100%}
+#sequence b{font-size:12px;color:var(--quiet)}
+#stops{flex:1;gap:2px}
+#stops input{width:0;min-width:0;flex:1;height:32px;padding:0;margin:0}
+#stops input::-webkit-color-swatch{border:0;border-radius:3px}
+#effects [hidden]{display:none}
+@media(max-width:1050px){#patterns{gap:2px}#patterns button{padding-inline:2px}}

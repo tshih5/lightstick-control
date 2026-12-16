@@ -6,7 +6,7 @@ fs.cpSync(path.dirname(require('electron')), out, {recursive:true})
 const suffix = process.platform === 'win32' ? '.exe' : ''
 fs.renameSync(path.join(out,'electron'+suffix), path.join(out,'LumaStage'+suffix))
 for (const file of ['main.js','preload.js','package.json','index.html','style.css','lights.js','studio.js',
-  'node_modules/lucide/dist/umd/lucide.min.js','node_modules/lucide/LICENSE']) {
+  'effects.js','node_modules/lucide/dist/umd/lucide.min.js','node_modules/lucide/LICENSE']) {
   fs.cpSync(path.join(__dirname,file), path.join(app,file))
 }
 console.log(out)
