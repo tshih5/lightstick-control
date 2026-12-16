@@ -1,0 +1,16 @@
+{
+  "name": "lumastage",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test.js",
+    "package": "node package.js"
+  },
+  "devDependencies": {
+    "electron": "^42.0.0",
+    "lucide": "^0.577.0",
+    "playwright-core": "^1.60.0"
+  }
+}
