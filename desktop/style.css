@@ -35,6 +35,11 @@ footer{border-top:1px solid var(--line);justify-content:space-between}
 .grid{background-image:radial-gradient(#303136 1px,transparent 1.2px);background-size:22px 22px;background-position:center}
 .stick,.stick:hover{position:absolute;transform:translate(-50%,-50%);width:70px;height:145px;flex-direction:column;gap:0;cursor:grab;background:none;user-select:none}
 .stick:active{cursor:grabbing}
+#appearance{display:block;margin:0 0 20px}
+#appearance[hidden]{display:none}
+#icon{display:block;width:100%;margin-top:6px;color:white;font-size:14px}
+.glass{display:block;width:70px;height:105px;flex:none;pointer-events:none}
+.selected .glass{outline:1px solid var(--mint);outline-offset:2px;border-radius:6px}
 .bulb{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 37% 30%,white, var(--c) 55%,#17171a 130%);box-shadow:0 0 36px color-mix(in srgb,var(--c) 48%,transparent),inset 0 0 0 3px #fff6;z-index:1;flex:none}
 .selected .bulb{outline:1px solid var(--mint);outline-offset:6px}
 .handle{width:16px;height:53px;background:linear-gradient(90deg,#676875,#eff0f5 35%,#9a9ba7);border-top:7px solid #53555f;border-radius:2px 2px 6px 6px;margin-top:-3px;flex:none}
@@ -80,3 +85,14 @@ section{grid-template-rows:auto 1fr auto auto;min-width:0}
 #stops input::-webkit-color-swatch{border:0;border-radius:3px}
 #effects [hidden]{display:none}
 @media(max-width:1050px){#patterns{gap:2px}#patterns button{padding-inline:2px}}
+#inspector{width:min(760px,90vw);max-height:85vh;overflow:auto}
+#inspect-close{margin-left:auto}
+.inspect-actions{display:flex;align-items:center;gap:12px}
+#inspect-status{color:var(--quiet)}
+#inspect-list{display:grid;gap:5px;margin-top:16px;max-height:240px;overflow:auto}
+#inspect-list button{display:block;text-align:left;background:#292a2e;overflow-wrap:anywhere}
+#inspect-list small{display:block;background:none;padding:3px 0}
+#inspect-detail{overflow-wrap:anywhere}
+#inspect-detail h3{margin:22px 0 4px}
+#inspect-detail p{color:var(--quiet);margin:7px 0}
+#inspect-detail code{color:#aef4d5}

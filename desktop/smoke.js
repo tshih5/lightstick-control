@@ -13,6 +13,9 @@ async function run() {
     const errors = []
     page.on('pageerror',e=>errors.push(e.message))
     await page.waitForSelector('.stick')
+    await page.click('#inspect-open')
+    assert.equal(await page.locator('#inspector').evaluate(d=>d.open),true)
+    await page.click('#inspect-close')
     assert.equal(await page.locator('.stick').count(),5)
     const first = page.locator('.stick').first()
     const pos = await first.boundingBox()
@@ -23,6 +26,18 @@ async function run() {
     assert.ok((await first.boundingBox()).x > pos.x)
     await page.click('.swatch')
     await page.waitForFunction(()=>document.querySelector('.stick').style.getPropertyValue('--c')==='rgb(255,82,92)')
+    assert.equal(await page.locator('.bulb').count(),5)
+    const icons = ['IVE-V1','IVE-V2','TWICE','ITZY','Stray-Kids']
+    for (const [i,id] of icons.entries()) {
+      const stick = page.locator('.stick').nth(i)
+      await stick.click()
+      await page.selectOption('#icon',id)
+      await stick.locator('.glass svg').waitFor()
+    }
+    const stroke = n=>getComputedStyle(n).stroke
+    const emitter = first.locator('.glass g[filter] circle')
+    assert.equal(await emitter.evaluate(stroke),'rgb(255, 82, 92)')
+    if (process.env.STAGE_SCREENSHOT) await page.screenshot({path:process.env.STAGE_SCREENSHOT})
     await page.getByRole('button',{name:'Wave'}).click()
     await page.selectOption('#direction','out')
     await page.click('#plus')
@@ -33,11 +48,39 @@ async function run() {
     assert.equal(await page.getAttribute('#pause','title'),'Resume motion')
     await page.reload()
     await page.waitForSelector('#stops input')
+    await page.locator('.glass svg').nth(4).waitFor()
+    assert.deepEqual(await page.locator('.stick').evaluateAll(nodes=>nodes.map(n=>n.dataset.icon)),icons)
     assert.equal(await page.inputValue('#direction'),'out')
     assert.equal(await page.locator('#stops input').count(),5)
     await page.click('#blackout')
     await page.waitForFunction(()=>[...document.querySelectorAll('.stick')].every(n=>n.style.getPropertyValue('--c')==='rgb(0,0,0)'))
+    assert.equal(await emitter.evaluate(stroke),'rgb(0, 0, 0)')
+    await first.click()
+    await page.selectOption('#icon','default')
+    await first.locator('.bulb').waitFor()
+    assert.equal(await page.locator('.glass').count(),4)
     await page.click('#clear')
+    await page.evaluate(()=>{
+      const char = {properties:{writeWithoutResponse:true},writeValueWithoutResponse:async()=>{}}
+      const server = {getPrimaryService:async()=>({getCharacteristic:async()=>char})}
+      Object.defineProperty(navigator,'bluetooth',{value:{
+        requestDevice:async()=>Object.assign(new EventTarget(),{
+          name:'IVE OLS 2',id:'mock-ive',gatt:{connect:async()=>server,disconnect(){}}
+        })
+      }})
+    })
+    await page.click('#add')
+    await page.click('#scan')
+    await page.waitForSelector('.stick[data-icon="IVE-V2"] .glass')
+    await page.selectOption('#icon','default')
+    await page.click('.row button:last-child')
+    await page.click('#add')
+    await page.click('#scan')
+    await page.waitForSelector('.stick .bulb')
+    assert.equal(await page.inputValue('#icon'),'default')
+    await page.selectOption('#icon','auto')
+    await page.waitForSelector('.stick[data-icon="IVE-V2"] .glass')
+    await page.click('.row button:last-child')
     await page.click('#add')
     await page.click('#demo')
     assert.equal(await page.locator('.stick').count(),1)

@@ -5,6 +5,7 @@
 <title>LumaStage</title>
 <link rel="stylesheet" href="style.css">
 <header><strong><i data-lucide="audio-lines"></i>LumaStage</strong><span id="status"></span>
+<button id="inspect-open"><i data-lucide="search"></i>Inspect BLE</button>
 <button id="add" class="primary"><i data-lucide="plus"></i>Add lightstick</button></header>
 <main>
 <aside><h2>Lightsticks <small id="count"></small></h2>
@@ -35,6 +36,16 @@
 <footer><span id="selection"></span><button id="blackout"><i data-lucide="power"></i>Blackout</button></footer>
 </section>
 <aside>
+<label id="appearance" hidden>Stage icon
+<select id="icon">
+<option value="auto">Automatic</option>
+<option value="default">Default (unstyled)</option>
+<option value="IVE-V1">IVE V1</option>
+<option value="IVE-V2">IVE V2</option>
+<option value="TWICE">TWICE Candybong Infinity</option>
+<option value="ITZY">ITZY Light Ring V1</option>
+<option value="Stray-Kids">Stray Kids V2</option>
+</select></label>
 <h2>Color</h2>
 <div id="palette"></div>
 <label class="custom"><input type="color" id="custom"><code id="hex"></code><i data-lucide="pipette"></i></label>
@@ -59,9 +70,13 @@
 <div id="results"></div>
 <button id="demo"><i data-lucide="plus"></i>Add demo lightstick</button>
 </dialog>
+<dialog id="inspector"><h2>Bluetooth inspector <button id="inspect-close" title="Close"><i data-lucide="x"></i></button></h2>
+<div class="inspect-actions"><button id="inspect-scan" class="primary"><i data-lucide="search"></i>Scan nearby</button><span id="inspect-status" role="status"></span></div>
+<div id="inspect-list"></div><div id="inspect-detail"></div></dialog>
 <div id="error" hidden></div>
 <script src="node_modules/lucide/dist/umd/lucide.min.js"></script>
 <script src="lights.js"></script>
 <script src="effects.js"></script>
 <script src="studio.js"></script>
+<script src="inspector.js"></script>
 </html>

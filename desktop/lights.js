@@ -10,6 +10,12 @@ function model(name) {
   return /ols\s*2|v(?:er\.?)?\s*2/i.test(name) ? 'v2' : 'v1'
 }
 
+function automaticIcon(version) {
+  if (version === 'v1') return 'IVE-V1'
+  if (version === 'v2') return 'IVE-V2'
+  return 'default'
+}
+
 // Keep only the most recent pending frame per peripheral.
 function writer(char, version, onError) {
   let pending, busy = false, last
@@ -35,4 +41,4 @@ function writer(char, version, onError) {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = {packet, model, writer}
+if (typeof module !== 'undefined') module.exports = {packet, model, writer, automaticIcon}

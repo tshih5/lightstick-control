@@ -31,11 +31,54 @@ function arrange() {
 }
 
 function save(s) {
-  localStorage.setItem(s.key, JSON.stringify({x:s.x,y:s.y,color:s.color,brightness:s.brightness}))
+  localStorage.setItem(s.key, JSON.stringify({x:s.x,y:s.y,color:s.color,brightness:s.brightness,icon:s.icon}))
+}
+
+const artwork = new Map()
+async function renderIcon(s) {
+  const id = s.icon === 'auto' ? automaticIcon(s.iconProtocol) : s.icon
+  const node = s.node
+  node.dataset.icon = id
+  const number = node.lastChild
+  if (id !== 'default') {
+    try {
+      if (!artwork.has(id)) {
+        artwork.set(id,fetch('design/glass/'+id+'-C.svg').then(async response => {
+          const svg = new DOMParser().parseFromString(await response.text(),'image/svg+xml').documentElement
+          if (svg.localName !== 'svg') throw new Error('Cannot load icon: '+id)
+          svg.setAttribute('height','105')
+          svg.setAttribute('width','70')
+          return svg
+        }))
+      }
+      const svg = await artwork.get(id)
+      if (node.dataset.icon !== id) return
+      // Isolate gradient and filter IDs while inheriting the live stage color.
+      const host = document.createElement('div')
+      host.className = 'glass'
+      host.attachShadow({mode:'open'}).append(svg.cloneNode(true))
+      node.replaceChildren(host,number)
+      return
+    } catch(e) {
+      artwork.delete(id)
+      if (node.dataset.icon !== id) return
+      error(e)
+    }
+  }
+  node.replaceChildren(...['bulb','handle'].map(className=>Object.assign(document.createElement('i'),{className})),number)
+}
+
+$('icon').onchange = () => {
+  if (!selected) return
+  selected.icon = $('icon').value
+  save(selected)
+  renderIcon(selected)
 }
 
 function select(s) {
   selected = s
+  $('appearance').hidden = !s
+  if (s) $('icon').value = s.icon
   $('all').classList.toggle('active',!s)
   for (const item of sticks) {
     item.row.firstChild.classList.toggle('active',s === item)
@@ -79,9 +122,11 @@ function remove(s) {
   s.device?.gatt.disconnect()
 }
 
-function add(name, key, color, version, device, char) {
+function add(name, key, color, version, device, char, iconProtocol) {
   const s = {name,key,color,device,brightness:100,x:.15+sticks.length%5*.17,y:.5,
     ...JSON.parse(localStorage.getItem(key) || '{}')}
+  s.iconProtocol = iconProtocol
+  if (![...$('icon').options].some(option=>option.value===s.icon)) s.icon = 'auto'
   if (char) s.write = writer(char, version, e => {error(e);remove(s)})
   sticks.push(s)
   s.row = document.createElement('div')
@@ -96,8 +141,9 @@ function add(name, key, color, version, device, char) {
   s.node = document.createElement('button')
   s.node.className = 'stick'
   s.node.title = name
-  s.node.innerHTML = '<i class="bulb"></i><i class="handle"></i><span></span>'
+  s.node.append(document.createElement('span'))
   s.node.lastChild.textContent = String(++serial).padStart(2,'0')
+  renderIcon(s)
   s.row.firstChild.title = 'Stage '+s.node.lastChild.textContent
   $('stage').append(s.node)
   s.node.onclick = () => select(s)
@@ -176,7 +222,9 @@ $('scan').onclick = async () => {
       optionalServices:[service]
     })
     scanning = false
-    const version = $('version').value || model(device.name || '')
+    const name = device.name || ''
+    const version = $('version').value || model(name)
+    const iconProtocol = $('version').value || (/^(ive|ols)/i.test(name) ? version : null)
     dialog.close()
     if (sticks.some(s=>s.device?.id===device.id)) return
     $('add').disabled = true
@@ -184,7 +232,7 @@ $('scan').onclick = async () => {
     const server = await device.gatt.connect()
     const svc = await server.getPrimaryService(service)
     const char = await svc.getCharacteristic(characteristic)
-    const s = add(device.name || 'IVE',device.id,defaults.color,version,device,char)
+    const s = add(device.name || 'IVE',device.id,defaults.color,version,device,char,iconProtocol)
     device.addEventListener('gattserverdisconnected',()=> {
       if (sticks.includes(s)) {remove(s);error(s.name+' disconnected')}
     },{once:true})

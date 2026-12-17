@@ -1,6 +1,13 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const {packet, model, writer} = require('./lights')
+const {packet, model, writer, automaticIcon} = require('./lights')
+
+test('only recognized IVE protocols have automatic artwork',()=>{
+  assert.equal(automaticIcon('v1'),'IVE-V1')
+  assert.equal(automaticIcon('v2'),'IVE-V2')
+  assert.equal(automaticIcon(undefined),'default')
+  assert.equal(automaticIcon('unknown'),'default')
+})
 const {frame,gradient} = require('./effects')
 const light = {x:.25,y:.5,color:'#ff0000',brightness:100}
 const fx = {pattern:'Wave',direction:'right',stops:['#ff0000','#0000ff']}
